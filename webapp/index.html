@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Финансовый трекер</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app">
+        <!-- Главная -->
+        <div class="page active" id="home-page">
+            <div class="header">
+                <h1>💰 Финансы</h1>
+                <div class="period-selector">
+                    <button class="period-btn active" data-period="day">День</button>
+                    <button class="period-btn" data-period="week">Неделя</button>
+                    <button class="period-btn" data-period="month">Месяц</button>
+                </div>
+            </div>
+            
+            <div class="balance-card">
+                <div class="balance-row">
+                    <div class="balance-item income">
+                        <span class="label">Доходы</span>
+                        <span class="amount" id="total-income">0 ₽</span>
+                    </div>
+                    <div class="balance-item expense">
+                        <span class="label">Расходы</span>
+                        <span class="amount" id="total-expense">0 ₽</span>
+                    </div>
+                </div>
+                <div class="balance-summary">
+                    <span>Баланс: </span>
+                    <span class="amount" id="total-balance">0 ₽</span>
+                </div>
+                <div class="budget-info" id="budget-info"></div>
+            </div>
+
+            <div class="section">
+                <h3>Категории расходов</h3>
+                <div class="quick-categories" id="quick-categories"></div>
+            </div>
+
+            <div class="section">
+                <h3>Последние операции</h3>
+                <div id="recent-transactions"></div>
+            </div>
+        </div>
+
+        <!-- Добавление -->
+        <div class="page" id="add-page">
+            <h2>Новая операция</h2>
+            <div class="type-switch">
+                <button class="type-btn active" data-type="expense">🔴 Расход</button>
+                <button class="type-btn" data-type="income">🟢 Доход</button>
+            </div>
+            
+            <div class="amount-input-wrapper">
+                <input type="number" id="amount" placeholder="0" step="0.01" min="0" inputmode="decimal">
+                <span class="currency">₽</span>
+            </div>
+            
+            <!-- Быстрые суммы -->
+            <div class="quick-amounts">
+                <button class="quick-amount" data-amount="100">100</button>
+                <button class="quick-amount" data-amount="500">500</button>
+                <button class="quick-amount" data-amount="1000">1000</button>
+                <button class="quick-amount" data-amount="5000">5000</button>
+            </div>
+            
+            <!-- Повторяющаяся транзакция -->
+            <div class="recurring-toggle">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="is-recurring">
+                    <span>Повторяющаяся операция</span>
+                </label>
+                <select id="recurring-frequency" class="text-input" style="display:none;">
+                    <option value="weekly">Каждую неделю</option>
+                    <option value="monthly">Каждый месяц</option>
+                    <option value="yearly">Каждый год</option>
+                </select>
+            </div>
+            
+            <div class="category-grid" id="category-grid"></div>
+            
+            <input type="text" id="description" placeholder="Описание (необязательно)" class="text-input">
+            <input type="date" id="date" class="text-input">
+            
+            <button class="submit-btn" id="submit-btn">✅ Добавить</button>
+        </div>
+
+        <!-- Статистика -->
+        <div class="page" id="stats-page">
+            <h2>📊 Статистика</h2>
+            
+            <div class="budget-setting">
+                <h3>Месячный бюджет</h3>
+                <div class="budget-input-row">
+                    <input type="number" id="budget-amount" placeholder="Сумма" class="text-input" style="flex:1; margin:0;">
+                    <button class="submit-btn" id="save-budget-btn" style="width:auto; padding:12px 20px;">Сохранить</button>
+                </div>
+                <div class="budget-status" id="budget-status"></div>
+            </div>
+            
+            <div class="chart-container">
+                <canvas id="category-chart"></canvas>
+            </div>
+            
+            <div class="section">
+                <h3>Повторяющиеся платежи</h3>
+                <div id="recurring-list"></div>
+            </div>
+        </div>
+
+        <!-- История -->
+        <div class="page" id="history-page">
+            <h2>📋 История</h2>
+            <div class="filter-bar">
+                <select id="type-filter">
+                    <option value="all">Все операции</option>
+                    <option value="expense">Только расходы</option>
+                    <option value="income">Только доходы</option>
+                </select>
+            </div>
+            <div class="date-filter">
+                <label>С:</label>
+                <input type="date" id="filter-start" class="text-input" style="width:auto;">
+                <label>По:</label>
+                <input type="date" id="filter-end" class="text-input" style="width:auto;">
+                <button class="quick-amount" id="date-preset-week">Неделя</button>
+                <button class="quick-amount" id="date-preset-month">Месяц</button>
+            </div>
+            <div id="transaction-list"></div>
+        </div>
+
+        <!-- Нижнее меню -->
+        <nav class="bottom-nav">
+            <button class="nav-btn active" data-page="home">
+                <span class="icon">🏠</span>
+                <span>Главная</span>
+            </button>
+            <button class="nav-btn" data-page="add">
+                <span class="icon">➕</span>
+                <span>Добавить</span>
+            </button>
+            <button class="nav-btn" data-page="stats">
+                <span class="icon">📊</span>
+                <span>Статистика</span>
+            </button>
+            <button class="nav-btn" data-page="history">
+                <span class="icon">📋</span>
+                <span>История</span>
+            </button>
+        </nav>
+        
+        <!-- Кнопка переключения темы -->
+        <button class="theme-toggle" id="theme-toggle" title="Переключить тему">🌓</button>
+    </div>
+
+    <script src="js/telegram.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
