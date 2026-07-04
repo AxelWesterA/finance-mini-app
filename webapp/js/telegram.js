@@ -6,9 +6,7 @@ const user = tg.initDataUnsafe?.user || { id: 123456, first_name: 'Dev' };
 
 // API URL
 const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-const API_URL = isLocalhost 
-    ? 'http://localhost:5000/api'
-    : 'https://jubilant-grumble-subgroup.ngrok-free.dev/api';
+const API_URL = 'https://jubilant-grumble-subgroup.ngrok-free.dev/api';
 
 const USER_ID = user.id || 123456;
 
